@@ -25,7 +25,7 @@ allowed-tools: workflow_list_installed, workflow_use_installed, graph_node_types
 
 | 用户其实想要 | 该用 |
 |---|---|
-| 单张 UI 截图 / 设计稿精准拆成分层 PSD（OCR + 视觉定位 + 逐级剥层补底） | `ui-layer-split`（UI 精准拆层） |
+| 单张 UI 截图 / 设计稿拆成分层 PSD（Seedream Pro 原生拆层 + 单层 AI 修补） | `ui-layer-split`（UI 图层分离） |
 | 游戏**图标**（技能/道具/装备图标，要整版切格打包） | `game-icons`（游戏图标包） |
 | 游戏买量短视频素材 | `game-ua-video`（游戏买量） |
 | 角色设定立绘 / 多视角 | `character-sheet`（角色设定） |

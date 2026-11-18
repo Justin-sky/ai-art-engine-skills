@@ -78,16 +78,18 @@
 
 | 参数 | 说明 |
 |---|---|
-| `imageLayerSplit.prompt` | 拆层提示词；**参与源图指纹** |
+| `imageLayerSplit.prompt` | 拆层提示词（留空默认使用官方推荐逐件拆层指令）；**参与源图指纹** |
 | `imageLayerSplit.resolution` | 默认 `2K`；可选档位见源码 `LAYER_SPLIT_RESOLUTIONS`（`auto` / `1K` / `1.5K` / `2K`）。**参与源图指纹** |
+| `imageLayerSplit.maxLayers` | 最大拆分层数（`0` 表示自动跟随渠道默认上限，或显式设 `4` ~ `100`）；**参与源图指纹** |
 | `imageLayerSplit.selectedId` / `layers` / `groups` / `canvasWidth` / `canvasHeight` / `sourceFingerprint` | 图层编辑状态，执行器回写；手写无意义 |
-| `generateModel` / `generateProviderInstanceId` | 覆盖拆层所用模型 |
+| `generateModel` / `generateProviderInstanceId` | 指定拆图模型（需为 Seedream Pro 5.0 / 5.5+） |
+| `repairModel` / `repairProviderInstanceId` | 指定单图层修复重绘模型（可在拆层工作台对单层做局部 AI 修补） |
 
 行为要点：
 
-- 源图 + `prompt` + `resolution` 三者任一变化 → 重新调一次拆层 API；三者都没变则只按当前
+- 源图 + `prompt` + `resolution` + `maxLayers` + `generateModel` 任一变化 → 重新调一次拆层 API；都没变则只按当前
   图层状态**本地重新合成**（省一次调用）。这就是「只调层级/位置不重新拆层」的原因。
-- 上游模型必须支持图层分解（`layer_decomposition`，应用内由火山方舟 / Seedream 系列实现）。
+- 拆图模型需支持原生图层分解（`layer_decomposition`，支持火山方舟与 OpenRouter 的 Seedream 5.0 Pro / Seedream 5.5+）。
 - 执行产物 = 各图层 PNG + 一张「Composite」合成图，都进图库。
 - **PSD 与分层 PNG 的落盘导出在图层编辑器里**（双击节点打开），走本机保存对话框；
   没有对应的 MCP 工具。

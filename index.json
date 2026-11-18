@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-02T01:56:39.740Z",
+  "generatedAt": "2026-11-18T09:26:31.494Z",
   "source": {
     "repo": "https://github.com/Justin-sky/ai-art-engine-skills",
     "ref": "main"
@@ -636,7 +636,7 @@
         "files": [
           {
             "path": "references/ad-variants.md",
-            "sizeBytes": 7103
+            "sizeBytes": 7520
           },
           {
             "path": "references/ports.md",
@@ -647,7 +647,7 @@
             "sizeBytes": 5375
           }
         ],
-        "sizeBytes": 16154
+        "sizeBytes": 16571
       }
     },
     {
@@ -960,10 +960,10 @@
           },
           {
             "path": "SKILL.md",
-            "sizeBytes": 7648
+            "sizeBytes": 7647
           }
         ],
-        "sizeBytes": 14370
+        "sizeBytes": 14369
       }
     },
     {
@@ -1821,18 +1821,18 @@
     },
     {
       "id": "ui-layer-split",
-      "title": "UI 精准拆层",
-      "titleEn": "Precise UI Layer Split",
-      "summary": "UI 截图 / 设计稿 → 精准拆层补底 → 嵌套分组与可编辑文字 PSD",
+      "title": "UI 图层分离",
+      "titleEn": "UI Layer Split",
+      "summary": "UI 截图 / 设计稿 → Seedream Pro 原生拆层 + 单层修复 → 分层 PSD",
       "category": "game",
       "tags": [
         "UI拆层",
         "PSD导出",
+        "SeedreamPro",
         "游戏UI",
-        "切图",
-        "精准抠图"
+        "单层修复"
       ],
-      "version": "1.1.0",
+      "version": "1.2.0",
       "author": {
         "name": "AIArtEngine",
         "url": "https://github.com/Justin-sky/ai-art-engine"
@@ -1849,23 +1849,23 @@
       },
       "nodeCount": 3,
       "edgeCount": 1,
-      "sizeBytes": 2488,
+      "sizeBytes": 2577,
       "skill": {
         "name": "wf-ui-layer-split",
-        "description": "一键把 UI 截图 / 设计稿精准拆成专业美工级 PSD 分层（本地 OCR + 多模态大模型 + 逐级剥层补底）。用户要求拆分 UI 图层、切图、把界面图拆成 PSD、把游戏 UI / App 界面分层、提取按钮图标面板等界面元素时加载本技能。",
+        "description": "使用 Seedream Pro（5.0 / 5.5+）原生 layer_decomposition 接口把 UI 截图或设计稿一键拆成干净底图与独立可编辑透明图层（分层 PSD + JSON 布局清单），并支持设置最大层数与独立重绘模型单图层修复。用户要求拆分 UI 图层、切图、把界面图拆成 PSD、把游戏 UI / App 界面分层、提取按钮图标面板立绘等界面元素时加载本技能。",
         "entry": "SKILL.md",
         "hasScripts": false,
         "files": [
           {
             "path": "references/pipeline.md",
-            "sizeBytes": 4936
+            "sizeBytes": 3937
           },
           {
             "path": "SKILL.md",
-            "sizeBytes": 5788
+            "sizeBytes": 5556
           }
         ],
-        "sizeBytes": 10724
+        "sizeBytes": 9493
       }
     },
     {

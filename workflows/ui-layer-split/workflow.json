@@ -1,18 +1,18 @@
 {
   "schemaVersion": 1,
   "id": "ui-layer-split",
-  "title": "UI 精准拆层",
-  "titleEn": "Precise UI Layer Split",
-  "summary": "UI 截图 / 设计稿 → 精准拆层补底 → 嵌套分组与可编辑文字 PSD",
+  "title": "UI 图层分离",
+  "titleEn": "UI Layer Split",
+  "summary": "UI 截图 / 设计稿 → Seedream Pro 原生拆层 + 单层修复 → 分层 PSD",
   "category": "game",
   "tags": [
     "UI拆层",
     "PSD导出",
+    "SeedreamPro",
     "游戏UI",
-    "切图",
-    "精准抠图"
+    "单层修复"
   ],
-  "version": "1.1.0",
+  "version": "1.2.0",
   "author": {
     "name": "AIArtEngine",
     "url": "https://github.com/Justin-sky/ai-art-engine"
@@ -28,7 +28,7 @@
     "appMinVersion": "7.1.0"
   },
   "plan": {
-    "title": "UI 精准拆层",
+    "title": "UI 图层分离",
     "nodes": [
       {
         "key": "uiImage",
@@ -42,12 +42,13 @@
       {
         "key": "layerSplit",
         "typeId": "image.layerSplit",
-        "title": "UI 精准拆层 → PSD",
+        "title": "UI 图层分离 → PSD",
         "params": {
           "imageLayerSplit": {
-            "splitMode": "precise",
+            "splitMode": "ai-layers",
             "prompt": "",
             "resolution": "2K",
+            "maxLayers": 0,
             "selectedId": "",
             "canvasWidth": 0,
             "canvasHeight": 0,
@@ -61,7 +62,7 @@
         "typeId": "note.text",
         "title": "使用说明",
         "params": {
-          "text": "使用流程：1) 在「UI 界面源图」导入已有 UI 截图/设计稿，或直接运行生成一张新 UI 界面 → 2) 运行「UI 精准拆层 → PSD」（默认开启 precise 精准拆层：本地 OCR 提取文字像素框 + 多模态视觉大模型解析控件树与放大复检 + 逐级剥层补全被挡底板 + 软 Alpha 抠图）→ 3) 节点自动输出分层 .psd 文件（含控件树嵌套分组、Photoshop 可编辑文字层与干净底板），双击节点可进入拆层编辑器预览、3D 爆炸检视或对单层继续拆分。"
+          "text": "使用流程：1) 在「UI 界面源图」导入已有 UI 截图/设计稿，或直接运行生成一张新 UI 界面 → 2) 在「UI 图层分离 → PSD」选择 Seedream Pro（5.0 / 5.5+）拆图模型、可选单层重绘模型与最大层数（自动 / 4~100 层），点击执行（留空提示词默认按官方推荐逐件拆出底图、面板、立绘、独立按钮、图标与文字）→ 3) 双击节点进入工作台可智能 UI 分组、3D/2D 爆炸检视、对单图层用画笔或重绘模型做 AI 修复、继续拆分单层，并一键导出分层 PSD、JSON 清单或 Unity/Godot 界面代码。"
         }
       }
     ],

@@ -1,65 +1,49 @@
 ---
 name: wf-ui-layer-split
-description: '一键把 UI 截图 / 设计稿精准拆成专业美工级 PSD 分层（本地 OCR + 多模态大模型 + 逐级剥层补底）。用户要求拆分 UI 图层、切图、把界面图拆成 PSD、把游戏 UI / App 界面分层、提取按钮图标面板等界面元素时加载本技能。'
+description: '使用 Seedream Pro（5.0 / 5.5+）原生 layer_decomposition 接口把 UI 截图或设计稿一键拆成干净底图与独立可编辑透明图层（分层 PSD + JSON 布局清单），并支持设置最大层数与独立重绘模型单图层修复。用户要求拆分 UI 图层、切图、把界面图拆成 PSD、把游戏 UI / App 界面分层、提取按钮图标面板立绘等界面元素时加载本技能。'
 workflow: ui-layer-split
-workflow-version: 1.1.0
-argument-hint: '[图片资产名或路径] [可选：拆分重点 / 界面说明]'
-when_to_use: '用户要求拆分 UI 图层、切图、把界面图拆成 PSD、把游戏 UI / App 界面分层、提取按钮图标面板等界面元素时使用。Use when the user wants to slice / decompose a UI image into layers or a PSD.'
+workflow-version: 1.2.0
+argument-hint: '[图片资产名或路径] [可选：最大层数 / 拆分重点]'
+when_to_use: '用户要求拆分 UI 图层、切图、把界面图拆成 PSD、把游戏 UI / App 界面分层、提取按钮图标面板等界面元素时使用。Use when the user wants to decompose a UI image into independent transparent layers or a layered PSD.'
 allowed-tools: workflow_list_installed, workflow_use_installed, models_list, asset_list, asset_import, graph_node_types, graph_read, graph_edit, task_run, task_status, ask_user
 ---
 
-# UI 精准拆层（ui-layer-split）
+# UI 图层分离（ui-layer-split）
 
-把一张 UI 图（游戏界面、App 页面、弹窗、HUD、设计稿截图）**一键拆成美工可直接交付的分层 PSD**：
+把一张 UI 图（游戏界面、App 页面、弹窗、HUD、抽卡商店、设计稿截图）通过 **Seedream Pro（5.0 / 5.5+）原生 `layer_decomposition` 接口**一键拆成可直接交付的分层资产：
 
-- 每个控件一层（面板、底框、按钮、Tab、道具格、图标、角标、头像、立绘、进度条、装饰、特效、艺术字……）
-- 被上层挡住的部分会**补全**（逐级剥层），每层单独拿出来都是完整的
-- 普通文字导出为 **Photoshop 可编辑文字层**（OCR 文本 + 估算字号 / 颜色）
-- 图层按 **控件树嵌套分组**（面板组 ⊃ 按钮组 ⊃ 按钮底 + 文字）
-- 底图是去掉所有元素后的干净背景
-
-能力已内置在 `image.layerSplit`（UI 图层拆分）节点的 **`precise` 精准拆层** 模式里，本技能负责编排、选模型、检查结果和二次修正。
+- **干净底图（`Base`）+ 独立透明图层**：自动剥离前景控件并补全被遮挡的背景底板，输出带 `z_index`、`bounding_box` 与语义命名的 RGBA 透明图层
+- **最大层数可控（`maxLayers`）**：支持 `0`（自动跟随渠道默认：火山方舟 Seedream 5.5 默认 30 层、5.0 Pro / OpenRouter 默认 16 层）或显式指定 `4 / 8 / 12 / 16 / 30 / 50 / 100` 层
+- **双模型分工**：`generateModel` 专用于 Seedream Pro 原生拆图；`repairModel` 可独立选择任意生图模型在工作台中对单个图层做 AI 修补或去残影
+- **工程化交付**：支持智能 UI 分组（顶栏装饰 / 交互按钮 / 面板底框）、9-Slice 九宫格识别、分层 `.psd`、JSON 布局清单及 Unity UGUI / UI Toolkit / Godot `.tscn` 导出
 
 ## 前置条件
 
-1. **视觉模型（必需）**：设置里至少启用一个支持图片输入的文本模型。推荐 **Gemini 2.5 Pro / 3 Pro**（原生 box_2d 定位最准），其次 Gemini Flash、GPT-4.1/5、Claude、Qwen-VL。
-   - 节点不指定时会自动挑选视觉定位能力最强的已启用模型（Gemini 优先）。
-   - 也可以在节点参数里写 `visionModel` / `visionProviderInstanceId` 来固定。
-2. **图片模型（推荐）**：节点的 `generateModel` 用于逐级剥层补底（Gemini 2.5 Flash Image / Nano Banana、GPT-Image、Seedream 4.x 等支持参考图编辑的模型）。没有图片模型时会全部用本地补底，被遮挡区域会稍差。
-3. **本地 OCR（自动）**：Windows 用系统 OCR，macOS 用 Vision，其余用 tesseract；没有也能跑（只靠大模型读字）。
+1. **拆图模型（必需，Seedream Pro 5.0 / 5.5+）**：
+   - 在设置中启用 **火山方舟（Volcengine Ark）** 的 Seedream 5.0 Pro / Seedream 5.5（或 `ep-*` 接入点），或 **OpenRouter** 的 `bytedance-seed/seedream-5-5` / `bytedance-seed/seedream-5-0-pro`（注：`lite` / `flash` 不支持图层分解）。
+   - 用 `models_list` 检查已启用图像模型；若未启用 Seedream Pro，先用 `ask_user` 提醒用户在设置中启用。
+2. **重绘模型（可选，单图层修复）**：
+   - 节点的 `repairModel` / `repairProviderInstanceId` 可指定任意图像编辑模型（如 GPT-Image、Nano Banana、Seedream 等），用于在工作台对单层做局部补全或清残影。
+
+## 官方推荐提示词写法（重要）
+
+遵循火山方舟 / ByteDance Seed 官方 `layer_decomposition` 规范：
+- **留空即最佳默认**：`imageLayerSplit.prompt` 留空时，系统会自动注入官方风格逐件拆层指令（*「精准识别并拆解游戏 UI 界面中的元素，分别拆出背景底图、主面板与子容器底框、角色立绘主体、每个交互按钮、图标徽章、标题文字与装饰元素，每个元素作为独立可编辑图层输出，保持边缘干净无残留。」*）。
+- **自定义提示词铁律**：保持简短明确（≤120 字），必须强调 **「每个元素作为独立可编辑图层输出，保持边缘干净无残留」**；**切忌**把界面笼统归并为四五个大类（否则模型会把多个按钮/图标合并在同一张图层里，或漏拆未点名的角色立绘）。
 
 ## 工作流程
 
-1. **确认素材**：`asset_list` 找到用户指的图片；不在工程里就 `asset_import` 导入。
-2. **检查模型**：`models_list` 确认有已启用的视觉文本模型（见前置条件）。没有就用 `ask_user` 提示用户去设置里启用 Gemini，**不要**退回到无视觉模型的方式硬拆。
-3. **建节点**：`graph_node_types` 查 `image.layerSplit` 的参数，然后 `graph_edit`：
-   - 新建图片输入节点（引用该资产）→ 连到 `image.layerSplit`
-   - 参数：`imageLayerSplit.splitMode = "precise"`；`imageLayerSplit.prompt` 写用户补充说明（可选，例如"这是抽卡礼包弹窗，右侧立绘要单独一层"）；`generateModel` 选一个图片编辑模型；`imageLayerSplit.resolution = "2K"`
-4. **运行**：`task_run` 只运行该节点，`task_status` 等待完成。日志里搜 `[precise-split]` 可以看到：OCR 框数、VLM 元素数、放大复检、每级剥层方式（generative / local / transparent）、**重建误差**。
-5. **验收**（`graph_read` 读节点的 `imageLayerSplit.layers / groups`）：
-   - 重建误差 `recon error` < 3 通常是无损；> 6 说明有元素没拆干净或补底漂移
-   - 检查是否漏掉控件（与原图逐区域对比）、是否把一个控件拆碎、文字是否被识别为可编辑文字层
-6. **修正**（按需）：
-   - 漏拆 / 误拆：把问题写进 `imageLayerSplit.prompt`（例如"底部 4 个导航按钮各自独立""金币数字是艺术字不要当普通文字"）后重跑（提示词 / 模型变化会自动使缓存失效）
-   - 某个大图层里还有东西没拆开：在拆层编辑器里对该图层「继续拆分」
-   - 补底质量差：换更强的图片编辑模型（`generateModel`）后重跑
-7. **交付**：节点输出 `out-psd` 即 PSD 路径；告诉用户 PSD 位置、图层数、分组结构和重建误差。
+1. **确认素材**：`asset_list` 查找目标图片；若在工程外先用 `asset_import` 导入。
+2. **检查模型**：`models_list` 找出已启用的 Seedream Pro 图像模型（`model` 与 `providerInstanceId`）。
+3. **建图**：可直接调用 `workflow_use_installed({ id: "ui-layer-split", mode: "seed" })` 落盘 `uiImage`（`asset.image`）→ `layerSplit`（`image.layerSplit`），或用 `graph_edit` 配置：
+   - `generateModel` / `generateProviderInstanceId`：选定的 Seedream Pro 模型
+   - `repairModel` / `repairProviderInstanceId`（可选）：单图层修复模型
+   - `imageLayerSplit.resolution`：默认 `"2K"`（可选 `"1K"` / `"1.5K"` / `"2K"`）
+   - `imageLayerSplit.maxLayers`：默认 `0`（自动），或按界面复杂度设 `8` / `16` / `30` / `50`（注：OpenRouter 渠道网关上限为 `16`，火山方舟直连 Seedream 5.5 支持最高 `100`）
+   - `imageLayerSplit.prompt`：默认留空，或简短点名拆分重点（如 `"精准拆出右侧角色立绘、每个独立技能按钮与主副标题文字，每个元素作为独立可编辑图层输出，保持边缘干净无残留"`）
+4. **运行与验收**：`task_run` 执行 `layerSplit` 节点，`task_status` 等待完成后用 `graph_read` 查看拆出的 `imageLayerSplit.layers` 数量、图层名称与边界框。
+5. **二次精修（按需）**：
+   - 若某几个按钮被合在一层：调高 `imageLayerSplit.maxLayers` 或在 `prompt` 中点名「每个按钮作为独立可编辑图层输出」后重跑；也可双击节点进入工作台选中该层点「拆分选中层」继续嵌套再拆。
+   - 若单层边缘有残影或缺角：双击进入工作台，用内置擦除/还原/抹除画笔或 `repairModel` 单层 AI 修补。
 
-## 结果说明
-
-| 图层   | 说明                                                                                  |
-| ------ | ------------------------------------------------------------------------------------- |
-| `Base` | 移除全部元素后的干净背景（role = canvas-base）                                        |
-| 控件层 | 名称来自大模型（按界面语言命名），`description` 为元素类别（panel / button / icon …） |
-| 文字层 | `editableText` 带文字内容、字号、颜色、对齐，PSD 中为可编辑文字                       |
-| 分组   | 有子元素的控件自成一组，组内含其本体图层，组可嵌套                                    |
-
-## 成本
-
-一次拆分 ≈ 1 次 VLM 版面解析 + 最多 3 次放大复检 + 最多 3 次图片编辑（每个遮挡层级一次，通常 2–3 次）。设 `splitMode = "auto"` 时若没有视觉模型会自动回退到传统引擎。
-
-更多原理与排错见 [references/pipeline.md](references/pipeline.md)。
-
-## 种子工作流直通与混搭（Seed & Dynamic Composition）
-
-- 除手动用 `graph_edit` 建点外，也可直接调用 `workflow_use_installed({ id: "ui-layer-split", mode: "seed" })` 一键落盘 `uiImage`（`asset.image`）→ `layerSplit`（`image.layerSplit`）种子拓扑。
+更多渠道参数差异与排错说明见 [references/pipeline.md](references/pipeline.md)。
