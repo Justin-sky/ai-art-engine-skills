@@ -22,7 +22,27 @@ node $runner --engine $engine --project $sample --mode draft --stage 03 --offer 
 
 检查 `levels.issues`，03 有战力跳升，03X 有阻断。读取 `draftStats` 中穿甲弹的 `targetHits`。该合成配置的参考结果为优先级 88/128、随机 69/128、火力优先 88/128。命中按整局至少获得一次计算，重复选取不会增加命中局数。移除 `--no-html` 可生成本机离线工作台。
 
-整关实验须换成真实具备战役模型的项目，先用概览确认支持范围。以下参数从实际模型中选择，不能将雾港的四选二试验视为战役。
+### 通用关卡
+
+工作台需提供 `levels/stageComparison.ts` 和支持整关模拟的工作台页面。以下示例固定种子 2026，每个策略 512 局。关卡 ID 保持字符串，包括前导零和非数字字符。
+
+```powershell
+node $runner --engine $engine --project assets/watch.analysis.json  --mode stage --stage north-01 --tag 耐久 --samples 512 --seed 2026 --out "$out-watch"
+node $runner --engine $engine --project assets/tiles.analysis.json  --mode stage --stage 色盘/α --tag 步数 --samples 512 --seed 2026 --out "$out-tiles"
+node $runner --engine $engine --project assets/market.analysis.json --mode stage --stage 周市-007 --tag 现金 --samples 512 --seed 2026 --out "$out-market"
+node $runner --engine $engine --project assets/market.analysis.json --mode stage --stage rain-day --tag 现金 --samples 512 --seed 2026 --out "$out-rain"
+node $runner --engine $engine --project assets/market.analysis.json --mode stage --stage walk-in --samples 512 --seed 2026 --out "$out-fixed"
+```
+
+三组带卡的合成示例按不选卡、推荐优先、随机和标签优先排列，通关局数依次为防守 0 / 454 / 284 / 167，解谜 0 / 420 / 290 / 420，经营 8 / 278 / 214 / 182。固定订单无选卡，达标 258 局。雨天补贴按同一策略顺序分别达标 0 / 211 / 163 / 154 局。三种选卡策略的补贴均触发 246 次，游商均触发 278 次。勿把示例结论套用到目标游戏。
+
+- 每个 `level.simulation` 可用 `initial` 设置常量，`fromLevel` 从关卡字段读取数值输入，`effects` 将卡牌效果键映射到输入 ID。同名可省略。按 `steps` 执行，每步要求唯一的 `id`。用 `process` 指定数值过程，`inputs` 仅作用于本步，`carry` 的键是后续输入、值是本步成功结算的局部变量 ID。展示事件可以用 `event` 关联。
+- 步骤的 `before` 在过程前执行，`after` 在成功后执行。每个选择含 `source`，省略 `group` 消耗下一轮，显式 `group` 只从指定组抽取。允许覆盖 `offer`、`take`、`refreshes` 和 `refreshGroup`。可用 `when` 读取当前数值，如 `cash < 10`，或设置随机触发，如 `randint(1,100) <= 50`。条件不成立保留原轮次位置，不抽卡、不扣费，按来源计入 `missed`，与空池 `empty` 分开。只发奖励的步骤可省略过程。至少要有一个过程。
+- 核对 `report.simulation.rows` 的通关、未达标、超时之和以及各步到达数。查看 `sources` 的抽取、空池、获得和刷新，逐种子复查 `samples`、`replays` 的输入、结转和选卡。区间为 95% Wilson 区间，转胜和转败相对于不选卡。检查 `partial` 列出的未覆盖效果。
+
+### 专用战役
+
+仅在存在兼容战役规则时使用。以下参数从实际模型中选择。
 
 ```powershell
 node $runner --engine $engine --project $campaign --mode battle --stage $stage --loadout $loadout --tag $tag --samples 32 --seed 2026 --out "$out-battle"
@@ -42,14 +62,15 @@ node $runner --engine $engine --project $campaign --mode battle --stage $stage -
 | levels | 验证关卡表、依赖和关联问题。可附加 `--levels` 指向 `levels@1` 或扁平 CSV、TSV、JSON。对自动推断的 `levels.mapping` 手动复核 ID 前导零、前置关系、根节点及字段含义 |
 | duel / part | 指定有相应试验的 `--stage` 与可选 `--loadout`。对练逐项报告胜平负并核对分母，部位试验只评价该目标 |
 | draft | 需要关卡自带选卡或外接 `--draft` 的 `draft@1`。缺关卡时仅建立合成挂载点。按轮次统计选卡，默认 128 次，上限 10000。不能据此推导通关率 |
-| battle | 仅支持具备战役规则、构筑和兼容选卡的 INTL 项目。确认 `campaignStages` 和目标关卡可运行。默认 32 次，上限 128。逐策略核对通关、死亡、超时之和，检查 `waves`、`samples`、`gaps` 和 `unresolved`。报告区间和未覆盖机制 |
+| stage | 使用已配置的关卡步骤。默认每策略 128 局，上限 4096 局，复杂模型受计算预算限制。缺少过关条件时补充规则或只做静态分析 |
+| battle | 优先使用已配置的通用关卡步骤。专用战役使用工作台已注册的模拟器，默认 32 次，上限 128。检查 `waves`、`samples`、`gaps` 和 `unresolved` |
 
-- `--seed` 固定种子。`draft` 与 `battle` 可设 `--samples`、`--offer N --take M`、`--pool`、`--target 卡ID`、`--tag 标签`、`--refresh never|tag|target`。刷新需要相应目标与预算。比较优先级与随机，提供有效标签时加上标签优先，整关再加禁用选卡。比较不同 N/M 时保持关卡、构筑、种子、刷新和其他规则相同。
-- 整关批量对照仅在具备兼容 INTL 战役模型、数值、构筑和选卡的项目上运行。普通目录扫描不会自动生成战役规则。针对其他游戏，先核实可用的模拟器与战斗流程。
+- `--seed` 固定种子。`draft`、有选卡的 `stage` 与 `battle` 可设 `--samples`、`--offer N --take M`、`--pool`、`--target 卡ID`、`--tag 标签`、`--refresh never|tag|target`。刷新需要相应目标与预算。比较优先级与随机，提供有效标签时加上标签优先，整关再加禁用选卡。比较不同 N/M 时保持关卡、构筑、种子、刷新和其他规则相同。
+- 普通目录扫描不会自动生成完整关卡规则。先检查 `configuredStages`，再按关卡配置和成功条件选择模型。
 - 其他游戏按实际机制选模块。可结合工作台 `docs/GAME_BUILD.md`、`docs/GAME_ECONOMY.md`、`docs/GAME_LEVELS.md` 和 `docs/GAME_DRAFT.md` 做字段映射。对未接入的玩法，用数据支持的静态指标或单独验证的模型。
 
 ## 交付检查
 
-检查退出码，再解析 `report.json` 和 `project.analysis.json`。目录扫描或名称基线还会保留 `baseline.analysis.json`。可选的 `workbench.html` 嵌入项目数据，默认仅本地使用。批量报告的关卡、刷新、标签、样本等运行参数不一定是网页初始值，复核时手动对齐。若网页构建失败，可先从已生成的项目或全新输出目录配合 `--no-html` 复算。
+检查退出码，再解析 `report.json` 和 `project.analysis.json`。目录扫描或名称基线还会保留 `baseline.analysis.json`。可选的 `workbench.html` 嵌入项目数据，默认仅本地使用。通用整关页面会带入本次关卡、策略参数和样本数。复核其他模式时检查运行参数。若网页构建失败，可先从已生成的项目或全新输出目录配合 `--no-html` 复算。
 
 撰写 `findings.md` 时给出结论和决策建议、版本与覆盖、证据定位、基线与对照数据、限制和复现命令。无需整份打印大型 JSON。按字段提取摘要，保留原文件可追溯。

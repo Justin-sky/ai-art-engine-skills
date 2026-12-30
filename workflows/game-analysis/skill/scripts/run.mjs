@@ -38,7 +38,7 @@ const { values: a } = parseArgs({
 })
 if (a.help) {
   console.log(
-    'node run.mjs --engine WORKBENCH (--project MODEL.analysis.json | --repo DIR_OR_ZIP [--title NAME] | --title NAME) --out NEW_DIR [--mode overview|levels|draft|duel|part|battle] [--no-html]\nOptions: ' +
+    'node run.mjs --engine WORKBENCH (--project MODEL.analysis.json | --repo DIR_OR_ZIP [--title NAME] | --title NAME) --out NEW_DIR [--mode overview|levels|draft|duel|part|stage|battle] [--no-html]\nOptions: ' +
       params.map((k) => '--' + k).join(' ')
   )
   process.exit(0)
@@ -62,9 +62,11 @@ const flags = {
   duel: '--levels',
   part: '--levels',
   draft: '--draft',
+  stage: '--stage-simulation',
   battle: '--draft-battle'
 }
-const choices = mode === 'draft' || mode === 'battle'
+const fullStage = mode === 'stage' || mode === 'battle'
+const choices = mode === 'draft' || fullStage
 const check = (condition, msg) => assert(condition, msg)
 
 async function main() {
@@ -77,7 +79,7 @@ async function main() {
   check(!a.stage || mode !== 'overview', 'Use a stage-specific mode')
   if (!choices)
     for (const opt of ['offer', 'take', 'refresh', 'tag', 'pool', 'samples', 'target'])
-      check(a[opt] === undefined, '--' + opt + ' requires draft or battle mode')
+      check(a[opt] === undefined, '--' + opt + ' requires draft, stage or battle mode')
   const root = realpathSync(abs(a.engine)),
     out = abs(a.out)
   check(
@@ -109,7 +111,7 @@ async function main() {
         "export {runLevelTrial} from './src/shared/gameAssets/levels/trials'",
         "export {parseDraft,validateDraft} from './src/shared/gameAssets/draft/validate'",
         "export {simulateDraft} from './src/shared/gameAssets/draft/kernel'",
-        "export {compareDraftBattle} from './src/shared/gameAssets/draft/campaign'"
+        "export * from './src/shared/gameAssets/draft/campaign'"
       ].join('\n')
     },
     platform: 'node',
@@ -185,12 +187,42 @@ async function main() {
     p.levels = levels
   }
   check(mode === 'overview' || levels, 'No unambiguous level set. Supply --levels.')
-  const stage = a.stage ?? (mode === 'battle' ? String(p.intl?.settings?.stage ?? '') : undefined)
+  const campaign = api.campaignInfo?.(p, levels?.draft)
+  const configured = levels?.levels.filter((row) => row.simulation) ?? []
+  const stage =
+    a.stage ??
+    (fullStage
+      ? configured.length === 1
+        ? configured[0].id
+        : !configured.length && mode === 'battle'
+          ? campaign?.stage
+          : undefined
+      : undefined)
+  if (fullStage) check(stage, 'Specify --stage with a unique configured stage ID.')
   const rows = levels?.levels.filter((r) => r.id === stage) ?? []
   if (stage !== undefined) check(rows.length === 1, 'Missing or ambiguous stage ID: ' + stage)
   const level = rows[0]
+  const sequence = fullStage && !!level?.simulation
+  if (mode === 'stage')
+    check(
+      sequence,
+      'Missing level.simulation. Define ordered processes and success conditions first.'
+    )
+  if (sequence) {
+    check(
+      api.compareStageWithReplays && api.stageHasDraws,
+      'This workbench does not support ordered stages.'
+    )
+    p.levels = levels
+  }
+  const needsDraft = choices && (!sequence || api.stageHasDraws(level))
+  const samples = choices ? int('samples', mode === 'battle' && !sequence ? 32 : 128) : undefined
   let job
-  if (choices) {
+  if (sequence && !needsDraft) {
+    for (const opt of ['offer', 'take', 'refresh', 'tag', 'pool', 'target'])
+      check(a[opt] === undefined, '--' + opt + ' cannot affect a stage without choices')
+  }
+  if (needsDraft) {
     const d = levels.draft
     check(d, 'No draft available. Supply --draft or a project containing skill rules.')
     const offer = int('offer', d.offer),
@@ -230,9 +262,8 @@ async function main() {
       fighter: picks.fighter?.[0],
       equipment: Object.values(picks)
         .flat()
-        .filter((x) => d.mode !== 'intl' || /^e\d+$/.test(x))
+        .filter((x) => sequence || !campaign?.equipment || campaign.equipment(x))
     }
-    const samples = int('samples', mode === 'battle' ? 32 : 128)
     job = { draft: d, run, samples, stage, loadout }
   }
   const json = JSON.stringify(p)
@@ -280,7 +311,8 @@ async function main() {
         source: levels.draft.source
       }
     },
-    campaignStages: p.intl?.campaign.stages.length ?? 0
+    configuredStages: configured.map((l) => l.id),
+    campaignStages: campaign?.count ?? 0
   }
   if (mode === 'overview') {
     const r = api.runAnalysis(p)
@@ -310,13 +342,30 @@ async function main() {
     report.trial = api.runLevelTrial(p, level, loadout)
     const { games, wins, losses, draws } = report.trial
     check(games > 0 && wins + losses + draws === games, 'Incomplete trial')
+  } else if (sequence) {
+    report.run = job?.run
+    report.samples = samples
+    report.simulation = api.compareStageWithReplays({
+      project: p,
+      level,
+      draft: job?.draft,
+      run: job?.run,
+      samples,
+      loadout
+    })
+    report.simulation.evidence = level.simulation.evidence ?? 'assumed'
+    for (const row of report.simulation.rows)
+      check(
+        row.clear + row.failed + row.limit === samples && row.steps.at(-1).clear === row.clear,
+        'Incomplete stage comparison'
+      )
   } else if (choices) {
     report.run = job.run
     report.samples = job.samples
     if (mode === 'battle') {
       check(
-        p.intl && job.draft.mode === 'intl',
-        'Full-stage mode needs INTL campaign rules and a compatible draft'
+        campaign || !api.campaignInfo,
+        'No full-stage rules. Supply level.simulation or a compatible campaign.'
       )
       report.battle = api.compareDraftBattle({ ...job, project: p })
       for (const r of report.battle.rows)
@@ -335,7 +384,10 @@ async function main() {
   write(file, p)
   write(reportPath, report)
   if (!a['no-html']) {
-    workbench('standalone-analysis.mjs', [file, html, ...(flags[mode] ? [flags[mode]] : [])])
+    const args = [file, html, ...(flags[mode] ? [flags[mode]] : [])]
+    if (stage && p.levels && api.compareStageWithReplays) args.push('--stage', stage)
+    if (sequence) args.push('--report', reportPath)
+    workbench('standalone-analysis.mjs', args)
     check(statSync(html).size > Buffer.byteLength(json), 'Unexpected standalone file')
   }
   console.log(
@@ -352,6 +404,13 @@ async function main() {
         stage,
         seed: p.seed,
         trial: report.trial?.rate,
+        simulation: report.simulation?.rows.map(({ policy, clear, failed, limit, rate }) => ({
+          policy,
+          clear,
+          failed,
+          limit,
+          rate
+        })),
         battle: report.battle?.rows.map(({ policy, clear, dead, limit }) => ({
           policy,
           clear,
