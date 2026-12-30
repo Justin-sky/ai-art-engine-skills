@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-11-18T09:26:31.494Z",
+  "generatedAt": "2026-12-30T07:54:44.286Z",
   "source": {
     "repo": "https://github.com/Justin-sky/ai-art-engine-skills",
     "ref": "main"
@@ -648,6 +648,67 @@
           }
         ],
         "sizeBytes": 16571
+      }
+    },
+    {
+      "id": "game-analysis",
+      "title": "游戏数值与关卡分析",
+      "titleEn": "Game Balance & Level Analysis",
+      "summary": "从配置定位关卡卡点，比较养成、构筑与选卡策略，附可编辑的雾港示例和复算方法",
+      "category": "game",
+      "tags": [
+        "游戏分析",
+        "数值平衡",
+        "机制拆解",
+        "成长经济",
+        "构筑",
+        "关卡分析",
+        "N选M",
+        "战斗模拟"
+      ],
+      "version": "1.0.0",
+      "author": {
+        "name": "AIArtEngine",
+        "url": "https://github.com/Justin-sky/ai-art-engine"
+      },
+      "license": "CC-BY-4.0",
+      "cover": "cover.png",
+      "requires": {
+        "nodeTypes": [
+          "game.economy",
+          "game.numerical",
+          "note.text",
+          "text.plain"
+        ],
+        "appMinVersion": "10.0.2"
+      },
+      "nodeCount": 4,
+      "edgeCount": 3,
+      "sizeBytes": 3313,
+      "skill": {
+        "name": "wf-game-analysis",
+        "description": "用户要分析一款已有游戏、拆解竞品或验证平衡性，特别是从游戏名、配置表、工程、ZIP、日志或已有项目判断成长经济、构筑强弱、关卡卡点、N 选 M、弹幕与选卡策略对通关率的影响时使用。支持单项问题或全量分析。",
+        "entry": "SKILL.md",
+        "hasScripts": true,
+        "files": [
+          {
+            "path": "assets/harbor.analysis.json",
+            "sizeBytes": 30283
+          },
+          {
+            "path": "references/workbench.md",
+            "sizeBytes": 6169
+          },
+          {
+            "path": "scripts/run.mjs",
+            "sizeBytes": 12741
+          },
+          {
+            "path": "SKILL.md",
+            "sizeBytes": 8617
+          }
+        ],
+        "sizeBytes": 57810
       }
     },
     {

@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 1,
+  "id": "game-analysis",
+  "title": "游戏数值与关卡分析",
+  "titleEn": "Game Balance & Level Analysis",
+  "summary": "从配置定位关卡卡点，比较养成、构筑与选卡策略，附可编辑的雾港示例和复算方法",
+  "category": "game",
+  "tags": [
+    "游戏分析",
+    "数值平衡",
+    "机制拆解",
+    "成长经济",
+    "构筑",
+    "关卡分析",
+    "N选M",
+    "战斗模拟"
+  ],
+  "version": "1.0.0",
+  "author": {
+    "name": "AIArtEngine",
+    "url": "https://github.com/Justin-sky/ai-art-engine"
+  },
+  "license": "CC-BY-4.0",
+  "cover": "cover.png",
+  "requires": {
+    "nodeTypes": [
+      "game.economy",
+      "game.numerical",
+      "note.text",
+      "text.plain"
+    ],
+    "appMinVersion": "10.0.2"
+  },
+  "plan": {
+    "title": "游戏数值与关卡分析",
+    "nodes": [
+      {
+        "key": "brief",
+        "typeId": "text.plain",
+        "title": "分析目标与证据",
+        "params": {
+          "text": "雾港 · 合成练习｜请替换为目标游戏、版本与资料来源。\n问题　哪条路线的推荐战力跳升最大？四选二时，优先火力与随机选取获得穿甲弹的概率相差多少？\n关卡　渡船码头 01（100）分至东堤 02A（120）和西堤 02B（135），主灯塔 03（180）需要两座瞭望台。废弃仓库 03X（150）从西堤进入。括号内为推荐战力。\n选卡　技能包的雾港项目内含 4 轮、8 张卡。固定种子 2026，禁用刷新，每策略模拟 128 局。\n请分别记录配置证据、计算、模拟及未知项。"
+        }
+      },
+      {
+        "key": "mechanics",
+        "typeId": "game.economy",
+        "title": "局内机制 · 资源与风险",
+        "params": {
+          "gameEconomyPreset": "roguelike_run",
+          "gameEconomySteps": 20,
+          "gameEconomyMonteCarloRuns": 128,
+          "gameEconomySeed": 2026
+        }
+      },
+      {
+        "key": "numbers",
+        "typeId": "game.numerical",
+        "title": "数值系统 · 基线与对照"
+      },
+      {
+        "key": "guide",
+        "typeId": "note.text",
+        "title": "使用说明与验算",
+        "params": {
+          "text": "向 AI 对话发送「用游戏数值与关卡分析检查雾港的分支和四选二，列出证据」。\n\n① 先把目标和资料写入左侧文本。机制与数值节点供建模，预设为演示。文本不会自动还原游戏参数。\n② 有「游戏分析」入口时，从数值系统打开技能包 assets/harbor.analysis.json 或自己的分析项目。进入「关卡分析 → 局内成长与选卡」。也可让 AI 直接读配置。\n③ 验算东堤到灯塔的增幅 (180−120)/120 = 50%。另查仓库地图能否通行。\n④ 比较相同条件下的策略，单独报告出现率和获得率。有完整战斗规则时才能比较整关通关率。"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "from": "brief",
+        "to": "mechanics",
+        "fromPort": "out",
+        "toPort": "in"
+      },
+      {
+        "from": "brief",
+        "to": "numbers",
+        "fromPort": "out",
+        "toPort": "in"
+      },
+      {
+        "from": "mechanics",
+        "to": "numbers",
+        "fromPort": "out-text",
+        "toPort": "in-economy"
+      }
+    ]
+  }
+}

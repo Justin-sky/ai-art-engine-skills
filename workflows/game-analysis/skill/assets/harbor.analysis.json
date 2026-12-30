@@ -1,0 +1,1413 @@
+{
+  "schema": "analysis@1",
+  "profile": {
+    "title": "雾港",
+    "genres": [
+      "rogue"
+    ],
+    "source": "manual",
+    "mechanics": [
+      "随机强化",
+      "局内成长",
+      "风险取舍"
+    ],
+    "reason": "已采用手动指定的玩法"
+  },
+  "lang": "zh",
+  "world": {
+    "kind": "battle",
+    "ticks": 80,
+    "width": 120,
+    "height": 72,
+    "units": [
+      {
+        "id": "u1",
+        "name": "单位 1",
+        "team": "blue",
+        "x": 12,
+        "y": 24,
+        "hp": 140,
+        "damage": 25,
+        "armor": 5,
+        "speed": 3,
+        "radius": 2,
+        "range": 24,
+        "period": 4,
+        "projectileSpeed": 12,
+        "accuracy": 85,
+        "ai": "nearest",
+        "skills": [
+          "surge",
+          "mark"
+        ]
+      },
+      {
+        "id": "u2",
+        "name": "单位 2",
+        "team": "blue",
+        "x": 12,
+        "y": 48,
+        "hp": 140,
+        "damage": 25,
+        "armor": 5,
+        "speed": 3,
+        "radius": 2,
+        "range": 24,
+        "period": 4,
+        "projectileSpeed": 12,
+        "accuracy": 85,
+        "ai": "weakest",
+        "skills": [
+          "aid",
+          "mark"
+        ]
+      },
+      {
+        "id": "u3",
+        "name": "单位 3",
+        "team": "red",
+        "x": 108,
+        "y": 24,
+        "hp": 140,
+        "damage": 25,
+        "armor": 5,
+        "speed": 3,
+        "radius": 2,
+        "range": 24,
+        "period": 4,
+        "projectileSpeed": 12,
+        "accuracy": 85,
+        "ai": "nearest",
+        "skills": [
+          "surge",
+          "mark"
+        ]
+      },
+      {
+        "id": "u4",
+        "name": "单位 4",
+        "team": "red",
+        "x": 108,
+        "y": 48,
+        "hp": 140,
+        "damage": 25,
+        "armor": 5,
+        "speed": 3,
+        "radius": 2,
+        "range": 24,
+        "period": 4,
+        "projectileSpeed": 12,
+        "accuracy": 85,
+        "ai": "weakest",
+        "skills": [
+          "aid",
+          "mark"
+        ]
+      }
+    ],
+    "walls": [
+      {
+        "x": 55,
+        "y": 22,
+        "width": 10,
+        "height": 28
+      }
+    ],
+    "skills": [
+      {
+        "id": "surge",
+        "name": "蓄力",
+        "trigger": "tick",
+        "target": "self",
+        "cooldown": 9,
+        "range": 0,
+        "chance": 100,
+        "effect": "buff",
+        "amount": 6,
+        "buff": {
+          "stat": "damage",
+          "duration": 12,
+          "stacks": 2
+        }
+      },
+      {
+        "id": "aid",
+        "name": "救援",
+        "trigger": "tick",
+        "target": "ally",
+        "cooldown": 7,
+        "range": 36,
+        "chance": 100,
+        "effect": "heal",
+        "amount": 18
+      },
+      {
+        "id": "mark",
+        "name": "破甲",
+        "trigger": "hit",
+        "target": "source",
+        "cooldown": 5,
+        "range": 70,
+        "chance": 60,
+        "effect": "buff",
+        "amount": -2,
+        "buff": {
+          "stat": "armor",
+          "duration": 8,
+          "stacks": 2
+        }
+      }
+    ],
+    "params": {}
+  },
+  "numerical": {
+    "schema": "numerical@1",
+    "id": "sim_rogue",
+    "title": "雾港 · 肉鸽闯关 · 数值流程",
+    "revision": "1",
+    "seed": 2026,
+    "runs": 64,
+    "inputs": [
+      {
+        "id": "powerA",
+        "name": "我方 · 基础强度",
+        "evidence": "assumed",
+        "value": 25,
+        "min": 0,
+        "max": 250,
+        "unit": ""
+      },
+      {
+        "id": "powerB",
+        "name": "对方 · 基础强度",
+        "evidence": "assumed",
+        "value": 25,
+        "min": 0,
+        "max": 250,
+        "unit": ""
+      },
+      {
+        "id": "healthA",
+        "name": "我方 · 耐久上限",
+        "evidence": "assumed",
+        "value": 140,
+        "min": 1,
+        "max": 1000,
+        "unit": ""
+      },
+      {
+        "id": "healthB",
+        "name": "对方 · 耐久上限",
+        "evidence": "assumed",
+        "value": 140,
+        "min": 1,
+        "max": 1000,
+        "unit": ""
+      },
+      {
+        "id": "speedA",
+        "name": "我方 · 速度",
+        "evidence": "assumed",
+        "value": 3,
+        "min": 0,
+        "max": 15,
+        "unit": ""
+      },
+      {
+        "id": "speedB",
+        "name": "对方 · 速度",
+        "evidence": "assumed",
+        "value": 3,
+        "min": 0,
+        "max": 15,
+        "unit": ""
+      },
+      {
+        "id": "rangeA",
+        "name": "我方 · 作用距离",
+        "evidence": "assumed",
+        "value": 24,
+        "min": 0,
+        "max": 100,
+        "unit": ""
+      },
+      {
+        "id": "rangeB",
+        "name": "对方 · 作用距离",
+        "evidence": "assumed",
+        "value": 24,
+        "min": 0,
+        "max": 100,
+        "unit": ""
+      },
+      {
+        "id": "armorA",
+        "name": "我方 · 防护",
+        "evidence": "assumed",
+        "value": 5,
+        "min": 0,
+        "max": 100,
+        "unit": ""
+      },
+      {
+        "id": "armorB",
+        "name": "对方 · 防护",
+        "evidence": "assumed",
+        "value": 5,
+        "min": 0,
+        "max": 100,
+        "unit": ""
+      },
+      {
+        "id": "accuracyA",
+        "name": "我方 · 准确率",
+        "evidence": "assumed",
+        "value": 85,
+        "min": 0,
+        "max": 100,
+        "unit": "%"
+      },
+      {
+        "id": "accuracyB",
+        "name": "对方 · 准确率",
+        "evidence": "assumed",
+        "value": 85,
+        "min": 0,
+        "max": 100,
+        "unit": "%"
+      }
+    ],
+    "tables": [],
+    "formulas": [
+      {
+        "id": "reductionA",
+        "name": "我方 · 防护减免",
+        "evidence": "assumed",
+        "formula": "armorA/(35+armorA)"
+      },
+      {
+        "id": "reductionB",
+        "name": "对方 · 防护减免",
+        "evidence": "assumed",
+        "formula": "armorB/(35+armorB)"
+      },
+      {
+        "id": "chanceA",
+        "name": "我方 · 有效命中率",
+        "evidence": "assumed",
+        "formula": "min(100,max(0,accuracyA+(speedA-speedB)*2+(rangeA-rangeB)*0.25))"
+      },
+      {
+        "id": "damageA",
+        "name": "我方 · 基础输出",
+        "evidence": "assumed",
+        "formula": "powerA*(1-reductionB)*(0.85+speedA/20)"
+      },
+      {
+        "id": "chanceB",
+        "name": "对方 · 有效命中率",
+        "evidence": "assumed",
+        "formula": "min(100,max(0,accuracyB+(speedB-speedA)*2+(rangeB-rangeA)*0.25))"
+      },
+      {
+        "id": "damageB",
+        "name": "对方 · 基础输出",
+        "evidence": "assumed",
+        "formula": "powerB*(1-reductionA)*(0.85+speedB/20)"
+      }
+    ],
+    "processes": [
+      {
+        "id": "play_rogue",
+        "name": "肉鸽闯关",
+        "evidence": "assumed",
+        "locals": [
+          {
+            "id": "hpA",
+            "name": "我方 · 剩余耐久",
+            "evidence": "assumed",
+            "initial": "healthA"
+          },
+          {
+            "id": "chainA",
+            "name": "我方 · 连续命中",
+            "evidence": "assumed",
+            "initial": 0
+          },
+          {
+            "id": "levelA",
+            "name": "我方 · 生产等级",
+            "evidence": "assumed",
+            "initial": 0
+          },
+          {
+            "id": "hitA",
+            "name": "我方 · 本次命中",
+            "evidence": "assumed",
+            "initial": 0
+          },
+          {
+            "id": "bonusA",
+            "name": "我方 · 机制倍率",
+            "evidence": "assumed",
+            "initial": 1
+          },
+          {
+            "id": "strikeA",
+            "name": "我方 · 结算输出",
+            "evidence": "assumed",
+            "initial": 0
+          },
+          {
+            "id": "hpB",
+            "name": "对方 · 剩余耐久",
+            "evidence": "assumed",
+            "initial": "healthB"
+          },
+          {
+            "id": "chainB",
+            "name": "对方 · 连续命中",
+            "evidence": "assumed",
+            "initial": 0
+          },
+          {
+            "id": "levelB",
+            "name": "对方 · 生产等级",
+            "evidence": "assumed",
+            "initial": 0
+          },
+          {
+            "id": "hitB",
+            "name": "对方 · 本次命中",
+            "evidence": "assumed",
+            "initial": 0
+          },
+          {
+            "id": "bonusB",
+            "name": "对方 · 机制倍率",
+            "evidence": "assumed",
+            "initial": 1
+          },
+          {
+            "id": "strikeB",
+            "name": "对方 · 结算输出",
+            "evidence": "assumed",
+            "initial": 0
+          }
+        ],
+        "steps": [
+          {
+            "name": "风险收益",
+            "set": {
+              "levelA": "levelA+randint(0,1)",
+              "levelB": "levelB+randint(0,1)"
+            },
+            "when": "iteration%2==0"
+          },
+          {
+            "name": "命中判定",
+            "set": {
+              "hitA": "randint(1,100)<=chanceA",
+              "hitB": "randint(1,100)<=chanceB"
+            }
+          },
+          {
+            "name": "节奏判定",
+            "set": {
+              "bonusA": "(1+0.12*levelA)",
+              "bonusB": "(1+0.12*levelB)"
+            }
+          },
+          {
+            "name": "结算变化",
+            "set": {
+              "chainA": "if(hitA,chainA+1,0)",
+              "chainB": "if(hitB,chainB+1,0)",
+              "strikeA": "round(hitA*damageA*bonusA*randint(90,110)/100)",
+              "strikeB": "round(hitB*damageB*bonusB*randint(90,110)/100)"
+            }
+          },
+          {
+            "name": "承伤与恢复",
+            "set": {
+              "hpA": "max(0,hpA-strikeB)",
+              "hpB": "max(0,hpB-strikeA)"
+            }
+          }
+        ],
+        "maxIterations": 18,
+        "until": "(hpA<=0 || hpB<=0) || iteration>=18",
+        "success": "hpA>hpB"
+      }
+    ],
+    "notes": "此模型用于平衡性实验。参数、公式与奖励均为原创假设，需用项目实测值校准。 · 随机强化 · 局内成长 · 风险取舍"
+  },
+  "economy": {
+    "schema": "economy@1",
+    "id": "loop_rogue",
+    "title": "雾港 · 肉鸽闯关 · 资源循环",
+    "revision": "1",
+    "resources": [
+      {
+        "id": "tickets",
+        "name": "行动次数",
+        "unit": "次",
+        "scope": "player",
+        "kind": "energy",
+        "initial": 2,
+        "capacity": 6,
+        "overflow": "clip",
+        "evidence": "assumed"
+      },
+      {
+        "id": "tokens",
+        "name": "进度点",
+        "unit": "点",
+        "scope": "player",
+        "kind": "currency",
+        "initial": 0,
+        "evidence": "assumed"
+      }
+    ],
+    "modules": [
+      {
+        "id": "root",
+        "name": "全局经济",
+        "ports": []
+      },
+      {
+        "id": "supply",
+        "name": "定期补充",
+        "parent": "root",
+        "ports": []
+      },
+      {
+        "id": "activity",
+        "name": "肉鸽闯关",
+        "parent": "root",
+        "ports": []
+      },
+      {
+        "id": "redeem",
+        "name": "进度兑换",
+        "parent": "root",
+        "ports": []
+      }
+    ],
+    "params": [
+      {
+        "key": "stamina",
+        "name": "每期补充",
+        "value": 3,
+        "min": 1,
+        "max": 6,
+        "step": 1,
+        "evidence": "assumed"
+      },
+      {
+        "key": "reward",
+        "name": "每次成功奖励",
+        "value": 10,
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "evidence": "assumed"
+      },
+      {
+        "key": "expense",
+        "name": "升级消耗",
+        "value": 24,
+        "min": 1,
+        "max": 100,
+        "step": 1,
+        "evidence": "assumed"
+      }
+    ],
+    "scenarios": [
+      {
+        "id": "tight",
+        "name": "资源紧张",
+        "params": {
+          "stamina": 2,
+          "expense": 32
+        }
+      },
+      {
+        "id": "fast",
+        "name": "成长加速",
+        "params": {
+          "stamina": 4,
+          "reward": 14
+        }
+      }
+    ],
+    "settings": {
+      "ticks": 12,
+      "ticksPerDay": 4,
+      "daysPerPeriod": 3,
+      "players": 1,
+      "seed": 2026,
+      "runs": 12,
+      "track": "tokens"
+    },
+    "rules": [
+      {
+        "id": "refill",
+        "name": "定期补充",
+        "module": "supply",
+        "at": 0,
+        "every": 4,
+        "postings": [
+          {
+            "resource": "tickets",
+            "amount": "floor(stamina)"
+          }
+        ],
+        "evidence": "assumed"
+      },
+      {
+        "id": "attempt",
+        "name": "肉鸽闯关",
+        "module": "activity",
+        "at": 0,
+        "every": 1,
+        "when": "tickets>=1",
+        "postings": [
+          {
+            "resource": "tickets",
+            "amount": -1
+          },
+          {
+            "resource": "tokens",
+            "amount": "floor(reward + upgrades)"
+          }
+        ],
+        "evidence": "assumed"
+      },
+      {
+        "id": "exchange",
+        "name": "升级兑换",
+        "module": "redeem",
+        "at": 0,
+        "every": 1,
+        "when": "tokens>=floor(expense)",
+        "postings": [
+          {
+            "resource": "tokens",
+            "amount": "-floor(expense)"
+          }
+        ],
+        "effects": [
+          {
+            "state": "upgrades",
+            "op": "add",
+            "value": 1
+          }
+        ],
+        "evidence": "assumed"
+      }
+    ],
+    "milestones": [],
+    "drivers": [],
+    "notes": "此模型用于平衡性实验。参数、公式与奖励均为原创假设，需用项目实测值校准。 · 随机强化 · 局内成长 · 风险取舍",
+    "states": [
+      {
+        "id": "upgrades",
+        "name": "累计升级",
+        "kind": "counter",
+        "scope": "player",
+        "initial": 0
+      },
+      {
+        "id": "outcome",
+        "name": "上次结果 · 我方 · 剩余耐久",
+        "kind": "record",
+        "scope": "player",
+        "initial": 0
+      }
+    ],
+    "simulation": {
+      "schema": "simulation@1",
+      "build": {
+        "opponent": "wallSet"
+      },
+      "processes": [
+        {
+          "rule": "attempt",
+          "process": "play_rogue",
+          "record": {
+            "outcome": "hpA"
+          }
+        }
+      ],
+      "track": [
+        "tickets",
+        "tokens",
+        "upgrades",
+        "outcome"
+      ]
+    }
+  },
+  "bindings": {
+    "damage": "damageA",
+    "health": "healthA",
+    "speed": "speedA",
+    "range": "rangeA",
+    "armor": "armorA",
+    "accuracy": "accuracyA"
+  },
+  "build": {
+    "schema": "build@1",
+    "id": "lineup_rogue",
+    "title": "雾港 · 肉鸽闯关 · 方案与羁绊",
+    "revision": "1",
+    "attributes": [
+      {
+        "id": "power",
+        "name": "基础强度",
+        "value": 25,
+        "min": 0,
+        "max": 250,
+        "evidence": "assumed"
+      },
+      {
+        "id": "health",
+        "name": "耐久上限",
+        "value": 140,
+        "min": 1,
+        "max": 1000,
+        "evidence": "assumed"
+      },
+      {
+        "id": "speed",
+        "name": "速度",
+        "value": 3,
+        "min": 0,
+        "max": 15,
+        "evidence": "assumed"
+      },
+      {
+        "id": "range",
+        "name": "作用距离",
+        "value": 24,
+        "min": 0,
+        "max": 100,
+        "evidence": "assumed"
+      },
+      {
+        "id": "armor",
+        "name": "防护",
+        "value": 5,
+        "min": 0,
+        "max": 100,
+        "evidence": "assumed"
+      },
+      {
+        "id": "accuracy",
+        "name": "准确率",
+        "value": 85,
+        "min": 0,
+        "max": 100,
+        "unit": "%",
+        "evidence": "assumed"
+      }
+    ],
+    "slots": [
+      {
+        "id": "parts",
+        "name": "配置",
+        "min": 2,
+        "capacity": 3
+      }
+    ],
+    "components": [
+      {
+        "id": "burstCore",
+        "name": "爆发 · 核心",
+        "slots": [
+          "parts"
+        ],
+        "tags": [
+          "爆发"
+        ],
+        "cost": 3,
+        "limit": 1,
+        "effects": [
+          {
+            "target": "power",
+            "op": "add",
+            "amount": 3
+          }
+        ],
+        "evidence": "assumed"
+      },
+      {
+        "id": "burstSupport",
+        "name": "爆发 · 辅助",
+        "slots": [
+          "parts"
+        ],
+        "tags": [
+          "爆发"
+        ],
+        "cost": 1,
+        "limit": 1,
+        "effects": [
+          {
+            "target": "range",
+            "op": "add",
+            "amount": 6
+          }
+        ],
+        "evidence": "assumed"
+      },
+      {
+        "id": "wallCore",
+        "name": "坚守 · 核心",
+        "slots": [
+          "parts"
+        ],
+        "tags": [
+          "坚守"
+        ],
+        "cost": 3,
+        "limit": 1,
+        "effects": [
+          {
+            "target": "health",
+            "op": "add",
+            "amount": 12
+          }
+        ],
+        "evidence": "assumed"
+      },
+      {
+        "id": "wallSupport",
+        "name": "坚守 · 辅助",
+        "slots": [
+          "parts"
+        ],
+        "tags": [
+          "坚守"
+        ],
+        "cost": 1,
+        "limit": 1,
+        "effects": [
+          {
+            "target": "armor",
+            "op": "add",
+            "amount": 4
+          }
+        ],
+        "evidence": "assumed"
+      },
+      {
+        "id": "tempoCore",
+        "name": "节奏 · 核心",
+        "slots": [
+          "parts"
+        ],
+        "tags": [
+          "节奏"
+        ],
+        "cost": 3,
+        "limit": 1,
+        "effects": [
+          {
+            "target": "accuracy",
+            "op": "add",
+            "amount": 6
+          }
+        ],
+        "evidence": "assumed"
+      },
+      {
+        "id": "tempoSupport",
+        "name": "节奏 · 辅助",
+        "slots": [
+          "parts"
+        ],
+        "tags": [
+          "节奏"
+        ],
+        "cost": 1,
+        "limit": 1,
+        "effects": [
+          {
+            "target": "speed",
+            "op": "add",
+            "amount": 1
+          }
+        ],
+        "evidence": "assumed"
+      }
+    ],
+    "synergies": [
+      {
+        "id": "burstBond",
+        "name": "爆发 · 共鸣",
+        "scope": "selected",
+        "match": "any",
+        "stack": "highest",
+        "members": [],
+        "tags": [
+          "爆发"
+        ],
+        "tiers": [
+          {
+            "count": 2,
+            "effects": [
+              {
+                "target": "power",
+                "op": "percent",
+                "amount": 10
+              }
+            ]
+          }
+        ],
+        "evidence": "assumed"
+      },
+      {
+        "id": "wallBond",
+        "name": "坚守 · 共鸣",
+        "scope": "selected",
+        "match": "any",
+        "stack": "highest",
+        "members": [],
+        "tags": [
+          "坚守"
+        ],
+        "tiers": [
+          {
+            "count": 2,
+            "effects": [
+              {
+                "target": "health",
+                "op": "percent",
+                "amount": 10
+              }
+            ]
+          }
+        ],
+        "evidence": "assumed"
+      },
+      {
+        "id": "tempoBond",
+        "name": "节奏 · 共鸣",
+        "scope": "selected",
+        "match": "any",
+        "stack": "highest",
+        "members": [],
+        "tags": [
+          "节奏"
+        ],
+        "tiers": [
+          {
+            "count": 2,
+            "effects": [
+              {
+                "target": "accuracy",
+                "op": "percent",
+                "amount": 5
+              }
+            ]
+          }
+        ],
+        "evidence": "assumed"
+      }
+    ],
+    "loadouts": [
+      {
+        "id": "burstSet",
+        "name": "爆发 · 配置",
+        "picks": {
+          "parts": [
+            "burstCore",
+            "burstSupport"
+          ]
+        }
+      },
+      {
+        "id": "wallSet",
+        "name": "坚守 · 配置",
+        "picks": {
+          "parts": [
+            "wallCore",
+            "wallSupport"
+          ]
+        }
+      },
+      {
+        "id": "tempoSet",
+        "name": "节奏 · 配置",
+        "picks": {
+          "parts": [
+            "tempoCore",
+            "tempoSupport"
+          ]
+        }
+      }
+    ],
+    "active": "burstSet",
+    "score": "power*accuracy/100+health/10+armor+speed+range/10",
+    "bindings": {
+      "self": {
+        "powerA": "power",
+        "healthA": "health",
+        "speedA": "speed",
+        "rangeA": "range",
+        "armorA": "armor",
+        "accuracyA": "accuracy"
+      },
+      "other": {
+        "powerB": "power",
+        "healthB": "health",
+        "speedB": "speed",
+        "rangeB": "range",
+        "armorB": "armor",
+        "accuracyB": "accuracy"
+      },
+      "process": "play_rogue",
+      "draw": "hpA==hpB"
+    },
+    "settings": {
+      "seed": 2026,
+      "runs": 32,
+      "limit": 10000,
+      "top": 10,
+      "alertRate": 0.7,
+      "alertFactor": 8
+    },
+    "notes": "此模型用于平衡性实验。参数、公式与奖励均为原创假设，需用项目实测值校准。 · 随机强化 · 局内成长 · 风险取舍",
+    "budget": 6,
+    "archetypes": [
+      {
+        "id": "burst",
+        "name": "爆发",
+        "tags": [
+          "爆发"
+        ],
+        "min": 2,
+        "match": "any"
+      },
+      {
+        "id": "wall",
+        "name": "坚守",
+        "tags": [
+          "坚守"
+        ],
+        "min": 2,
+        "match": "any"
+      },
+      {
+        "id": "tempo",
+        "name": "节奏",
+        "tags": [
+          "节奏"
+        ],
+        "min": 2,
+        "match": "any"
+      }
+    ]
+  },
+  "worldKind": "battle",
+  "links": {},
+  "seed": 2026,
+  "levels": {
+    "schema": "levels@1",
+    "name": "雾港双灯 · 分支关卡示例",
+    "source": "雾港 · 合成关卡配置",
+    "evidence": "synthetic",
+    "notes": [
+      "自制示例。事件时间单位为秒，地图只能上下左右移动。",
+      "练习：检查每条前置路线的战力增幅，并验证各张地图的起点能否到达终点。"
+    ],
+    "levels": [
+      {
+        "id": "01",
+        "name": "渡船码头",
+        "chapter": "外港",
+        "kind": "探索",
+        "goal": "找到通往两座瞭望台的航线",
+        "cost": "体力 × 1",
+        "rewards": [
+          "航线图 × 1"
+        ],
+        "power": 100,
+        "map": {
+          "rows": [
+            "S..#.....",
+            "##.#.###.",
+            "...#...#.",
+            ".#####.#.",
+            ".......#E"
+          ]
+        },
+        "events": [
+          {
+            "id": "arrival",
+            "name": "渡船靠岸",
+            "time": 0
+          },
+          {
+            "id": "signal",
+            "name": "收到灯塔求救信号",
+            "time": 12
+          }
+        ]
+      },
+      {
+        "id": "02A",
+        "name": "东堤瞭望台",
+        "chapter": "外港",
+        "kind": "防守",
+        "requires": [
+          "01"
+        ],
+        "goal": "击退两波巡逻艇",
+        "cost": "体力 × 2",
+        "rewards": [
+          "东塔钥匙 × 1",
+          "铜币 × 60"
+        ],
+        "power": 120,
+        "waveCount": 2,
+        "events": [
+          {
+            "id": "east-1",
+            "name": "先锋艇",
+            "time": 0,
+            "groups": [
+              {
+                "id": "patrol",
+                "batches": [
+                  {
+                    "id": "skiff",
+                    "count": 3,
+                    "interval": 2
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "id": "east-2",
+            "name": "增援艇",
+            "time": 15,
+            "groups": [
+              {
+                "id": "reserve",
+                "batches": [
+                  {
+                    "id": "skiff",
+                    "count": 5,
+                    "interval": 1
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "02B",
+        "name": "西堤瞭望台",
+        "chapter": "外港",
+        "kind": "探索",
+        "requires": [
+          "01"
+        ],
+        "goal": "穿过防波堤，取回西塔钥匙",
+        "cost": "体力 × 2",
+        "rewards": [
+          "西塔钥匙 × 1",
+          "铜币 × 80"
+        ],
+        "power": 135,
+        "map": {
+          "rows": [
+            "S.#....",
+            "#.#.##.",
+            "#...##E"
+          ]
+        }
+      },
+      {
+        "id": "03",
+        "name": "主灯塔",
+        "chapter": "内港",
+        "kind": "首领",
+        "requires": [
+          "02A",
+          "02B"
+        ],
+        "goal": "击败守卫，点亮主灯塔",
+        "cost": "体力 × 3",
+        "rewards": [
+          "引航员徽章 × 1",
+          "铜币 × 120"
+        ],
+        "power": 180,
+        "hp": 1600,
+        "attack": 42,
+        "defense": 12
+      },
+      {
+        "id": "03X",
+        "name": "废弃仓库",
+        "chapter": "内港",
+        "kind": "支线",
+        "requires": [
+          "02B"
+        ],
+        "goal": "找到备用灯油",
+        "cost": "体力 × 1",
+        "rewards": [
+          "灯油 × 3"
+        ],
+        "power": 150,
+        "map": {
+          "rows": [
+            "S..#..E",
+            "##.#.##",
+            "...#..."
+          ]
+        }
+      }
+    ],
+    "draft": {
+      "schema": "draft@1",
+      "name": "雾港巡航 · 四选二",
+      "source": "雾港 · 合成选卡配置",
+      "evidence": "synthetic",
+      "mode": "generic",
+      "notes": [
+        "原创演示。四轮各展示四张，选取两张。每次刷新消耗 2 点补给，整局共有 6 点。",
+        "穿甲弹与散射弹互斥。选择信标后才能获得远程引导。效果按配置值累计。"
+      ],
+      "offer": 4,
+      "take": 2,
+      "refreshes": 2,
+      "cost": 2,
+      "budget": 6,
+      "slots": {
+        "utility": 2
+      },
+      "cards": [
+        {
+          "id": "pierce",
+          "name": "穿甲弹",
+          "kind": "ammo",
+          "rank": 7,
+          "tags": [
+            "火力"
+          ],
+          "limit": 2,
+          "excludes": [
+            "spread"
+          ],
+          "effects": {
+            "attack": 14
+          }
+        },
+        {
+          "id": "spread",
+          "name": "散射弹",
+          "kind": "burst",
+          "rank": 6,
+          "tags": [
+            "火力"
+          ],
+          "limit": 2,
+          "excludes": [
+            "pierce"
+          ],
+          "effects": {
+            "attack": 9,
+            "range": 2
+          }
+        },
+        {
+          "id": "hull",
+          "name": "加固船壳",
+          "kind": "shield",
+          "rank": 5,
+          "tags": [
+            "防护"
+          ],
+          "limit": 3,
+          "effects": {
+            "hp": 50,
+            "speed": -1
+          }
+        },
+        {
+          "id": "beacon",
+          "name": "信标",
+          "kind": "guidance",
+          "rank": 4,
+          "slot": "utility",
+          "tags": [
+            "侦查"
+          ],
+          "limit": 1,
+          "effects": {
+            "range": 5
+          }
+        },
+        {
+          "id": "guide",
+          "name": "远程引导",
+          "kind": "guidance",
+          "rank": 10,
+          "slot": "utility",
+          "tags": [
+            "火力",
+            "侦查"
+          ],
+          "requires": [
+            "beacon"
+          ],
+          "limit": 1,
+          "effects": {
+            "attack": 18,
+            "range": 4
+          }
+        },
+        {
+          "id": "wind",
+          "name": "顺风帆",
+          "kind": "sail",
+          "rank": 3,
+          "slot": "utility",
+          "tags": [
+            "航速"
+          ],
+          "limit": 3,
+          "effects": {
+            "speed": 3
+          }
+        },
+        {
+          "id": "pump",
+          "name": "排水泵",
+          "kind": "pump",
+          "rank": 2,
+          "slot": "utility",
+          "tags": [
+            "防护"
+          ],
+          "limit": 2,
+          "effects": {
+            "hp": 35
+          }
+        },
+        {
+          "id": "ration",
+          "name": "应急补给",
+          "kind": "repair",
+          "rank": 1,
+          "tags": [
+            "防护"
+          ],
+          "limit": 4,
+          "effects": {
+            "hp": 10
+          }
+        }
+      ],
+      "groups": {
+        "harbor": [
+          [
+            "pierce",
+            5
+          ],
+          [
+            "spread",
+            4
+          ],
+          [
+            "hull",
+            5
+          ],
+          [
+            "beacon",
+            7
+          ],
+          [
+            "wind",
+            5
+          ],
+          [
+            "pump",
+            3
+          ],
+          [
+            "ration",
+            3
+          ]
+        ],
+        "sea": [
+          [
+            "pierce",
+            6
+          ],
+          [
+            "spread",
+            6
+          ],
+          [
+            "hull",
+            4
+          ],
+          [
+            "beacon",
+            3
+          ],
+          [
+            "guide",
+            9
+          ],
+          [
+            "wind",
+            6
+          ],
+          [
+            "pump",
+            3
+          ],
+          [
+            "ration",
+            2
+          ]
+        ]
+      },
+      "defaultPool": "cruise",
+      "pools": {
+        "cruise": [
+          {
+            "group": "harbor",
+            "level": 1,
+            "xp": 0
+          },
+          {
+            "group": "harbor",
+            "level": 2,
+            "xp": 50,
+            "refreshGroup": "sea"
+          },
+          {
+            "group": "sea",
+            "level": 3,
+            "xp": 120
+          },
+          {
+            "group": "sea",
+            "level": 4,
+            "xp": 210
+          }
+        ]
+      }
+    }
+  }
+}
